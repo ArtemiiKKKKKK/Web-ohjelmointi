@@ -21,6 +21,8 @@
             <span id="msg"></span>
         </p>
 
+        <div class="phone"><img src="phoneIMG.png" alt="phoneImg"></div>
+
         <script>
             let timer;
             function copy(val) {

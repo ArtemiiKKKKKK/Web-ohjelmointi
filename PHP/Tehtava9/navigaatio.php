@@ -1,7 +1,7 @@
 <?php
 $pages = [
     'Etusivu' => 'etusivu.php',
-    'Tuotteet' => 'tuotteet.php',
+    'Tuotteet' => 'items(tuotteet).php',
     'Yhteystiedot' => 'yhteystiedot.php'
 ];
 // Haetaan nykyisen sivun tiedostonimi

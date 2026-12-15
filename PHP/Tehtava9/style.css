@@ -1,0 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Play:wght@400;700&family=Syncopate:wght@400;700&display=swap');
+
+html {
+    font-size: 20px;
+}
+
+input,
+select,
+button {
+    font-size: 1rem;
+    padding: 10px 14px;
+}
+
+p,
+ul,
+li,
+nav a,
+button,
+label,
+select,
+option,
+input {
+    font-family: "Play", sans-serif;
+    font-weight: 400;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-family: "Syncopate", sans-serif;
+    font-weight: 700;
+}
+
+button,
+select,
+button {
+    cursor: pointer;
+}
+
+main {
+    padding-left: 25px;
+    padding-right: 25px;
+    padding-top: 10px;
+}
+
+p {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+nav {
+    display: block;
+    background-color: black;
+    width: 100%;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background-color: black;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+}
+
+nav li {
+    transition: background-color 0.3s;
+}
+
+nav a {
+    display: block;
+    padding: 15px 25px;
+    color: white;
+    text-decoration: none;
+}
+
+/* Hover effect */
+nav li:hover {
+    background-color: #555;
+}
+
+/* Active page */
+nav li.active {
+    background-color: #007bff;
+}
+
+/* Page spacing */
+body {
+    margin: 0;
+}
+
+.cart {
+    position: fixed;
+    top: 30px;
+    right: 16px;
+    z-index: 1000;
+}
+
+.cart img {
+    width: 200px;
+    height: auto;
+}
+
+.phone {
+    position: fixed;
+    top: 50px;
+    right: 16px;
+    z-index: 1000;
+}
+
+.phone img {
+    width: 200px;
+    height: auto;
+}
+
+.order-layout {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.summary-box {
+    border: 2px solid black;
+    padding: 20px 25px;
+    min-width: 280px;
+    background-color: #f9f9f9;
+}
+
+.product-preview {
+    margin-left: auto;
+    border: 2px solid black;
+    padding: 10px;
+    background-color: #f9f9f9;
+    flex-shrink: 0;
+}
+
+.product-preview img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    display: block;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.product-preview img.is-hidden {
+    opacity: 0;
+    transform: scale(0.92);
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes imageAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Animate content blocks instead of main so position: fixed on .cart/.phone stays viewport-relative */
+main > h1,
+main > p,
+.order-layout,
+.summary-box {
+    animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.summary-box {
+    animation-delay: 0.06s;
+}
+
+.cart img,
+.phone img,
+.product-preview {
+    animation: imageAppear 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main > h1,
+    main > p,
+    .order-layout,
+    .summary-box,
+    .cart img,
+    .phone img,
+    .product-preview {
+        animation: none;
+    }
+
+    .product-preview img {
+        transition: none;
+    }
+}
