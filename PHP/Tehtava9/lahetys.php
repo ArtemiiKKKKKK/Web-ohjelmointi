@@ -1,116 +1,75 @@
 <?php
-$nimi = (string) ($_POST["nimi"] ?? "");
-$viesti = (string) ($_POST["viesti"] ?? "");
-$email = (string) ($_POST["email"] ?? "");
+$nimi = $_POST['nimi'] ?? "";
+$viesti = $_POST['viesti'] ?? "";
+$email = $_POST['email'] ?? "";
+$chosenItem = $_POST['chosenItem'] ?? "";
+$amount = $_POST['amount'] ?? "";
+$deliveryMethod = $_POST['deliveryMethod'] ?? "";
+$subtotal = $_POST['subtotal'] ?? "";
+$deliveryCost = $_POST['deliveryCost'] ?? "";
+$total = $_POST['total'] ?? "";
 
-$chosenItem = (string) ($_POST["chosenItem"] ?? "");
-$chosenImage = basename((string) ($_POST["chosenImage"] ?? "")); // Get submitted image filename safely without directory paths
-$amount = (int) ($_POST["amount"] ?? 1);
-$deliveryMethod = (string) ($_POST["deliveryMethod"] ?? "");
+$productImages = [
+    'Langaton hiiri' => 'wirelessMouse.jpg',
+    'Mekaaninen näppäimistö' => 'keyboard.webp',
+    'USB-C-kaapeli' => 'usb.webp',
+    'Sähköpotkulauta' => 'electricScooter.avif',
+    'Mysteerinen tuote' => 'mysteryItem.png',
+];
 
-$subtotal = (float) ($_POST["subtotal"] ?? 0);
-$deliveryCost = (float) ($_POST["deliveryCost"] ?? 0);
-$total = (float) ($_POST["total"] ?? 0);
+$chosenImage = $productImages[$chosenItem];
+$imagePath = __DIR__ . '/' . $chosenImage;
 
-$productImages = [ // Map product names to their corresponding image filenames in this folder
-    'Langaton hiiri' => 'wirelessMouse.jpg', // Image file for wireless mouse
-    'Mekaaninen näppäimistö' => 'keyboard.webp', // Image file for mechanical keyboard
-    'USB-C-kaapeli' => 'usb.webp', // Image file for USB-C cable
-    'Sähköpotkulauta' => 'electricScooter.avif', // Image file for electric scooter
-    'Mysteerinen tuote' => 'mysteryItem.png', // Image file for mystery item
-]; // End of product image lookup table
+$imageHtml = "<p><img src='cid:product_image' width='250'></p>";
 
-if (!in_array($chosenImage, $productImages, true)) { // Verify submitted image filename is one of the allowed product images
-    $chosenImage = $productImages[$chosenItem] ?? ''; // Fall back to looking up the image by the chosen item name
-} // End of image filename validation
+$htmlBody = "
+<html>
+<body>
+    <p>Hyvä $nimi!</p>
+    <p>Tilauksesi on vastaanotettu.</p>
 
-$imagePath = $chosenImage !== '' ? __DIR__ . '/' . $chosenImage : ''; // Build full local filesystem path to the image file
-$hasImage = $imagePath !== '' && is_file($imagePath) && is_readable($imagePath); // Check that the image file exists and can be read
+    $imageHtml
 
-$boundary = md5(uniqid((string) mt_rand(), true)); // Generate a unique MIME boundary string for multipart email
+    <p>
+        Tuote: $chosenItem<br>
+        Määrä: $amount kpl<br>
+        Toimitustapa: " . ucfirst($deliveryMethod) . "<br>
+    </p>
 
-$headers = implode("\r\n", [ // Combine email headers using CRLF line endings
-    "MIME-Version: 1.0", // Declare MIME version 1.0 support
-    "Content-Type: multipart/related; boundary=\"$boundary\"", // Set multipart/related so HTML can embed inline CID images
-]); // End of email headers string
+    <p>
+        Välisumma: " . number_format($subtotal, 2, ',', ' ') . " €<br>
+        Toimituskulut: " . number_format($deliveryCost, 2, ',', ' ') . " €<br>
+        <strong>Yhteensä: " . number_format($total, 2, ',', ' ') . " €</strong>
+    </p>
 
-$safeNimi = htmlspecialchars($nimi, ENT_QUOTES, 'UTF-8'); // Escape customer name for safe HTML email output
-$safeItem = htmlspecialchars($chosenItem, ENT_QUOTES, 'UTF-8'); // Escape product name for safe HTML email output
-$safeDelivery = htmlspecialchars($deliveryMethod, ENT_QUOTES, 'UTF-8'); // Escape delivery method for safe HTML email output
-$safeViesti = nl2br(htmlspecialchars($viesti, ENT_QUOTES, 'UTF-8')); // Escape driver note and preserve line breaks in HTML
-$formattedSubtotal = number_format($subtotal, 2, ',', ' '); // Format subtotal price with comma decimal separator
-$formattedDeliveryCost = number_format($deliveryCost, 2, ',', ' '); // Format delivery cost with comma decimal separator
-$formattedTotal = number_format($total, 2, ',', ' '); // Format total price with comma decimal separator
-$imageHtml = $hasImage ? "<p><img src=\"cid:product_image\" alt=\"$safeItem\" style=\"max-width: 250px; height: auto;\"></p>" : ""; // Include inline CID image tag if the product image exists
+    <p>Lisäinfo:<br>$viesti</p>
 
-$htmlBody = implode("\r\n", [ // Build the HTML content of the confirmation email
-    "<!DOCTYPE html>", // Declare HTML5 document type for the email
-    "<html lang=\"fi\">", // Set Finnish language attribute on HTML root
-    "<head><meta charset=\"UTF-8\"></head>", // Specify UTF-8 encoding so Finnish characters render properly
-    "<body>", // Open HTML email body
-    "<p>Hyvä $safeNimi!</p>", // Personalized greeting to the customer
-    "<p>Tilauksesi on vastaanotettu.</p>", // Order confirmation statement
-    $imageHtml, // Display the chosen product's picture in the email
-    "<p>", // Open order details paragraph
-    "Tuote: $safeItem<br>", // Show ordered product name
-    "Määrä: $amount kpl<br>", // Show ordered quantity
-    "Toimitustapa: $safeDelivery", // Show chosen delivery method
-    "</p>", // Close order details paragraph
-    "<p>", // Open pricing summary paragraph
-    "Välisumma: $formattedSubtotal €<br>", // Show formatted subtotal
-    "Toimituskulut: $formattedDeliveryCost €<br>", // Show formatted delivery cost
-    "<strong>Yhteensä: $formattedTotal €</strong>", // Show formatted total in bold
-    "</p>", // Close pricing summary paragraph
-    "<p>Lisäinfo:<br>$safeViesti</p>", // Show driver instructions
-    "<p>Ystävällisin terveisin,<br>Kemppi Oyj</p>", // Closing signature
-    "</body>", // Close HTML email body
-    "</html>", // Close HTML document
-]); // End of HTML email body
+    <p>Ystävällisin terveisin,<br>Kemppi Oyj</p>
+</body>
+</html>
+";
 
-$bodyParts = [ // Start collecting MIME parts for the full email message
-    "--$boundary", // Start first MIME part for HTML content
-    "Content-Type: text/html; charset=UTF-8", // Declare HTML MIME type and UTF-8 charset
-    "Content-Transfer-Encoding: 8bit", // Specify 8-bit encoding for UTF-8 HTML text
-    "", // Blank line separating MIME headers from HTML body
-    $htmlBody, // Insert the HTML email body
-]; // End of initial HTML MIME part
+$boundary = md5(uniqid());
 
-if ($hasImage) { // Attach the chosen product picture inline if the file is available
-    $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION)); // Extract lowercase file extension to determine MIME type
-    $mimeMap = [ // Lookup table from image file extension to MIME type
-        'jpg' => 'image/jpeg', // MIME type for JPEG images
-        'jpeg' => 'image/jpeg', // MIME type for JPEG images with .jpeg extension
-        'png' => 'image/png', // MIME type for PNG images
-        'webp' => 'image/webp', // MIME type for WebP images
-        'avif' => 'image/avif', // MIME type for AVIF images
-    ]; // End of MIME type lookup table
-    $mimeType = $mimeMap[$extension] ?? 'application/octet-stream'; // Pick matching MIME type or generic binary fallback
-    $imageData = chunk_split(base64_encode((string) file_get_contents($imagePath))); // Read and base64-encode the product image for MIME transport
+$headers = "MIME-Version: 1.0\r\n";
+$headers .= "Content-Type: multipart/related; boundary=\"$boundary\"";
 
-    $bodyParts[] = "--$boundary"; // Start second MIME part for the inline product image
-    $bodyParts[] = "Content-Type: $mimeType; name=\"$chosenImage\""; // Set image MIME type and filename
-    $bodyParts[] = "Content-Transfer-Encoding: base64"; // Declare base64 encoding for binary image data
-    $bodyParts[] = "Content-ID: <product_image>"; // Assign Content-ID matching cid:product_image in the HTML img tag
-    $bodyParts[] = "Content-Disposition: inline; filename=\"$chosenImage\""; // Mark image as inline so mail clients display it in the body
-    $bodyParts[] = ""; // Blank line separating MIME headers from base64 image payload
-    $bodyParts[] = $imageData; // Insert base64-encoded image data
-} // End of conditional inline image attachment
+$message = "--$boundary\r\n";
+$message .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
+$message .= $htmlBody . "\r\n";
 
-$bodyParts[] = "--$boundary--"; // Close the MIME multipart message with trailing boundary
-$message = implode("\r\n", $bodyParts); // Join all MIME parts into the final email body string
+$data = chunk_split(base64_encode(file_get_contents($imagePath)));
 
-$ok = mail(
-    $email,
-    "Palaute tilauksestasi",
-    $message, // Pass the MIME multipart message body containing the HTML and embedded image
-    $headers // Pass the MIME headers so the email client renders HTML and the inline image
-);
+$message .= "--$boundary\r\n";
+$message .= "Content-Type: image/jpeg; name=\"$chosenImage\"\r\n";
+$message .= "Content-Transfer-Encoding: base64\r\n";
+$message .= "Content-ID: <product_image>\r\n";
+$message .= "Content-Disposition: inline; filename=\"$chosenImage\"\r\n\r\n";
+$message .= $data . "\r\n";
 
-if ($ok) {
-    header("Location: kiitos.php");
-    exit;
-} else {
-    header("Location: virhe.php");
-    exit;
-}
-?>
+$message .= "--$boundary--";
+
+$ok = mail($email, 'Palaute tilauksestasi', $message, $headers);
+
+header('Location: ' . ($ok ? 'kiitos.php' : 'virhe.php'));
+exit;
